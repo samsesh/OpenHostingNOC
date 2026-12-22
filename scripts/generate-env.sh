@@ -40,6 +40,12 @@ generate_quick() {
     local domain="${ip}-${ip}.nip.io"
     # Replace dots with hyphens for nip.io format
     domain="${ip//./-}.nip.io"
+    local pass_ldap pass_db pass_redis pass_grafana pass_os_admin
+    pass_ldap=$(random_pass)
+    pass_db=$(random_pass)
+    pass_redis=$(random_pass)
+    pass_grafana=$(random_pass)
+    pass_os_admin=$(random_pass)
 
     log_step "Quick Setup - using nip.io domain: $domain"
 
@@ -70,20 +76,20 @@ LDAP_HOST=openldap
 LDAP_PORT=389
 LDAP_BASE_DN=dc=noc,dc=example,dc=com
 LDAP_BIND_DN=cn=admin,dc=noc,dc=example,dc=com
-LDAP_BIND_PASSWORD=admin
+LDAP_BIND_PASSWORD=${pass_ldap}
 LDAP_SEARCH_FILTER=(uid=%s)
 LDAP_USER_FILTER=(objectClass=posixAccount)
 LDAP_ADMIN_GROUP=cn=noc-admin,ou=groups,dc=noc,dc=example,dc=com
 LDAP_TLS=false
 OPENLDAP_ORGANISATION=OpenHostingNOC
 OPENLDAP_DOMAIN=noc.example.com
-OPENLDAP_ADMIN_PASSWORD=admin
+OPENLDAP_ADMIN_PASSWORD=${pass_ldap}
 
 # MariaDB
-MARIADB_ROOT_PASSWORD=admin
+MARIADB_ROOT_PASSWORD=${pass_db}
 MARIADB_DATABASE=librenms
 MARIADB_USER=librenms
-MARIADB_PASSWORD=admin
+MARIADB_PASSWORD=${pass_db}
 MARIADB_CPU=1
 MARIADB_MEM=512M
 MARIADB_INNODB_BUFFER_POOL_SIZE=128M
@@ -92,28 +98,28 @@ MARIADB_MAX_CONNECTIONS=100
 MARIADB_TMP_TABLE_SIZE=16M
 
 # Redis
-REDIS_PASSWORD=admin
+REDIS_PASSWORD=${pass_redis}
 
 # LibreNMS
-LIBRENMS_DB_PASSWORD=admin
+LIBRENMS_DB_PASSWORD=${pass_db}
 LIBRENMS_LDAP_ENABLED=true
 LIBRENMS_LDAP_SERVER=openldap
 LIBRENMS_LDAP_PORT=389
 LIBRENMS_LDAP_BASE=dc=noc,dc=example,dc=com
 LIBRENMS_LDAP_BIND_DN=cn=admin,dc=noc,dc=example,dc=com
-LIBRENMS_LDAP_BIND_PASSWORD=admin
+LIBRENMS_LDAP_BIND_PASSWORD=${pass_ldap}
 LIBRENMS_CPU=1
 LIBRENMS_MEM=1G
 
 # Grafana
 GRAFANA_ADMIN_USER=admin
-GRAFANA_ADMIN_PASSWORD=admin
+GRAFANA_ADMIN_PASSWORD=${pass_grafana}
 GRAFANA_LDAP_ENABLED=true
 GRAFANA_LDAP_HOST=openldap
 GRAFANA_LDAP_PORT=389
 GRAFANA_LDAP_BASE_DN=dc=noc,dc=example,dc=com
 GRAFANA_LDAP_BIND_DN=cn=admin,dc=noc,dc=example,dc=com
-GRAFANA_LDAP_BIND_PASSWORD=admin
+GRAFANA_LDAP_BIND_PASSWORD=${pass_ldap}
 GRAFANA_CPU=0.5
 GRAFANA_MEM=256M
 
@@ -139,7 +145,7 @@ NTOPNG_MEM=1G
 # OpenSearch
 OPENSEARCH_CPU=1
 OPENSEARCH_MEM=2G
-OPENSEARCH_INITIAL_ADMIN_PASSWORD=admin
+OPENSEARCH_INITIAL_ADMIN_PASSWORD=${pass_os_admin}
 OPENSEARCH_JVM_HEAP_SIZE=1g
 
 # OpenSearch Dashboards
@@ -157,8 +163,8 @@ COMPOSE_PROFILE=full
 ENVEOF
 
     echo ""
-    log_info "Default credentials (CHANGE for production):"
-    echo -e "  ${YELLOW}Grafana / LDAP Admin / MariaDB:${NC} admin / admin"
+    log_info "Random passwords generated for LDAP, MariaDB, Redis, Grafana and OpenSearch (saved in .env)"
+    echo -e "  ${YELLOW}Admin usernames:${NC} admin (passwords are in .env)"
     echo -e "  ${YELLOW}Traefik Dashboard:${NC} admin / admin"
     echo ""
     log_info ".env generated for quick setup using nip.io domain: ${domain}"
