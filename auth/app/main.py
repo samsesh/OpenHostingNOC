@@ -5,7 +5,10 @@ import hashlib
 import json
 import ldap
 import ldap.filter
+from urllib.parse import quote
 from flask import Flask, request, Response, redirect, render_template, make_response
+
+from app.redirects import safe_redirect_target
 
 app = Flask(__name__)
 app.secret_key = os.environ.get("AUTH_SECRET_KEY", uuid.uuid4().hex)
@@ -89,18 +92,18 @@ def build_forward_response(user, status=200):
 def forward_auth():
     session_id = request.cookies.get("auth_session")
     if not session_id:
-        rd = request.args.get("rd", "") or request.headers.get("X-Forwarded-Uri", "/")
-        return redirect(f"/login?rd={rd}", 307)
+        rd = safe_redirect_target(request.args.get("rd", "") or request.headers.get("X-Forwarded-Uri", "/"))
+        return redirect(f"/login?rd={quote(rd, safe='/')}", 307)
     user = validate_session(session_id)
     if not user:
-        rd = request.args.get("rd", "") or request.headers.get("X-Forwarded-Uri", "/")
-        return redirect(f"/login?rd={rd}", 307)
+        rd = safe_redirect_target(request.args.get("rd", "") or request.headers.get("X-Forwarded-Uri", "/"))
+        return redirect(f"/login?rd={quote(rd, safe='/')}", 307)
     return build_forward_response(user)
 
 
 @app.route("/login", methods=["GET"])
 def login_page():
-    rd = request.args.get("rd", "/")
+    rd = safe_redirect_target(request.args.get("rd", "/"))
     error = request.args.get("error", "")
     return render_template("login.html", rd=rd, error=error)
 
@@ -109,12 +112,12 @@ def login_page():
 def login_post():
     username = request.form.get("username", "")
     password = request.form.get("password", "")
-    rd = request.form.get("rd", "/")
+    rd = safe_redirect_target(request.form.get("rd", "/"))
     if not username or not password:
-        return redirect(f"/login?rd={rd}&error=empty")
+        return redirect(f"/login?rd={quote(rd, safe='/')}&error=empty")
     user = authenticate(username, password)
     if not user:
-        return redirect(f"/login?rd={rd}&error=invalid")
+        return redirect(f"/login?rd={quote(rd, safe='/')}&error=invalid")
     session_id = generate_session(user)
     resp = redirect(rd)
     resp.set_cookie(
