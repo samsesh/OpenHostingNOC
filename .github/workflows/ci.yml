@@ -23,12 +23,14 @@ jobs:
         with:
           scandir: ./scripts
           severity: style
+          version: v0.10.0
 
       - name: Run ShellCheck on security scripts
         uses: ludeeus/action-shellcheck@master
         with:
           scandir: ./security
           severity: style
+          version: v0.10.0
 
   yamllint:
     name: YAML Lint
