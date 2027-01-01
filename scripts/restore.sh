@@ -75,6 +75,7 @@ docker compose -f "${PROJECT_DIR}/docker-compose.yml" down
 # Extract backup
 log_info "Extracting backup archive..."
 mkdir -p "$BACKUP_DIR"
+chmod 700 "$BACKUP_DIR"
 tar xzf "$BACKUP_ARCHIVE" -C "$BACKUP_DIR"
 EXTRACTED_DIR="${BACKUP_DIR}/${BACKUP_TIMESTAMP}"
 
@@ -89,6 +90,7 @@ log_info "Extracted to: $EXTRACTED_DIR"
 log_step "Restoring Configuration"
 cp "${EXTRACTED_DIR}/docker-compose.yml" "${PROJECT_DIR}/docker-compose.yml" 2>/dev/null || true
 cp "${EXTRACTED_DIR}/.env" "${PROJECT_DIR}/.env" 2>/dev/null || true
+chmod 600 "${PROJECT_DIR}/.env" 2>/dev/null || true
 
 # Restore config directories
 for dir in traefik prometheus grafana alertmanager loki ntopng opensearch librenms security; do

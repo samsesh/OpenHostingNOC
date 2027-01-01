@@ -65,6 +65,7 @@ fi
 
 # Create backup directory
 mkdir -p "$BACKUP_DIR"
+chmod 700 "$BACKUP_DIR"
 log_info "Backup directory: $BACKUP_DIR"
 
 # Check if stack is running
@@ -76,6 +77,7 @@ fi
 log_step "Backing up Configuration"
 cp "${PROJECT_DIR}/docker-compose.yml" "${BACKUP_DIR}/docker-compose.yml"
 cp "${PROJECT_DIR}/.env" "${BACKUP_DIR}/.env" 2>/dev/null || true
+chmod 600 "${BACKUP_DIR}/.env" 2>/dev/null || true
 cp -r "${PROJECT_DIR}/traefik" "${BACKUP_DIR}/traefik" 2>/dev/null || true
 cp -r "${PROJECT_DIR}/prometheus" "${BACKUP_DIR}/prometheus" 2>/dev/null || true
 cp -r "${PROJECT_DIR}/grafana" "${BACKUP_DIR}/grafana" 2>/dev/null || true
@@ -110,6 +112,7 @@ if [[ -n "$MARIADB_CONTAINER" ]]; then
         > "${BACKUP_DIR}/mariadb.sql" 2>/dev/null || \
     log_warn "MariaDB backup failed - database may not be running"
     gzip -f "${BACKUP_DIR}/mariadb.sql" 2>/dev/null || true
+    chmod 600 "${BACKUP_DIR}"/mariadb.sql* 2>/dev/null || true
     log_info "MariaDB backup: ${BACKUP_DIR}/mariadb.sql.gz"
 fi
 
@@ -215,7 +218,8 @@ log_info "Manifest: ${BACKUP_DIR}/backup_manifest.txt"
 # ---- 10. Create archive ----
 log_step "Creating Backup Archive"
 cd "${PROJECT_DIR}/backups"
-tar czf "${TIMESTAMP}.tar.gz" "${TIMESTAMP}"
+(umask 077; tar czf "${TIMESTAMP}.tar.gz" "${TIMESTAMP}")
+chmod 600 "${TIMESTAMP}.tar.gz"
 rm -rf "${TIMESTAMP}"
 cd "${PROJECT_DIR}"
 

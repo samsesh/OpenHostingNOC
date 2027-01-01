@@ -10,6 +10,9 @@
 
 set -euo pipefail
 
+# Secret values go into .env; never create it world-readable.
+umask 077
+
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 PROJECT_DIR="$(cd "${SCRIPT_DIR}/.." && pwd)"
 
@@ -362,4 +365,8 @@ else
         2) generate_full ;;
         *) log_error "Invalid choice"; exit 1 ;;
     esac
+fi
+
+if [[ -f "${PROJECT_DIR}/.env" ]]; then
+    chmod 600 "${PROJECT_DIR}/.env"
 fi
